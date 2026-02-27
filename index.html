@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA: ADMISIÓN MIT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Orbitron:wght@400;700&family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --morado-fondo: #e0c3fc;
+            --azul-fondo: #bde0fe;
+            --azul-leveling: rgba(10, 25, 47, 0.9);
+            --neon-blue: #00f2ff;
+            --glass-white: rgba(255, 255, 255, 0.4);
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--morado-fondo) 0%, var(--azul-fondo) 100%);
+            background-attachment: fixed;
+            font-family: 'Quicksand', sans-serif;
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .system-title { font-family: 'Great Vibes', cursive; font-size: 3.8rem; color: #000; margin: 10px 0; }
+        
+        /* --- Status Bar Solo Leveling --- */
+        .status-panel {
+            background: var(--azul-leveling);
+            border: 2px solid var(--neon-blue);
+            color: #fff; width: 100%; max-width: 850px;
+            padding: 15px; border-radius: 10px; margin-bottom: 20px;
+            font-family: 'Orbitron', sans-serif;
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .quest-window {
+            background: var(--azul-leveling);
+            border: 1px solid var(--neon-blue);
+            color: #fff; width: 100%; max-width: 850px;
+            padding: 20px; border-radius: 12px; margin-bottom: 25px;
+        }
+
+        /* --- Grid --- */
+        .grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px; width: 100%; max-width: 900px;
+        }
+
+        .folder {
+            background: var(--glass-white);
+            border: 1px solid rgba(255,255,255,0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 20px; padding: 20px;
+            cursor: pointer; transition: 0.3s; text-align: center;
+        }
+        .folder:hover { transform: translateY(-5px); border-color: var(--neon-blue); }
+        .folder-title { font-family: 'Great Vibes', cursive; font-size: 2.4rem; color: #000; margin: 10px 0; }
+
+        .bar-bg { background: rgba(255,255,255,0.2); height: 12px; border-radius: 6px; margin: 10px 0; overflow: hidden; }
+        .bar-fill { height: 100%; background: linear-gradient(90deg, #6c5ce7, var(--neon-blue)); width: 0%; transition: 1s; }
+
+        /* --- Modales --- */
+        .modal {
+            display: none; position: fixed; z-index: 3000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(10px);
+        }
+        .modal-content {
+            background: var(--azul-leveling);
+            border: 2px solid var(--neon-blue);
+            color: #fff; margin: 2% auto; padding: 30px;
+            border-radius: 15px; width: 90%; max-width: 700px;
+            max-height: 85vh; overflow-y: auto;
+        }
+        .modal-content h2 { font-family: 'Great Vibes', cursive; font-size: 3rem; color: var(--neon-blue); }
+
+        .btn-link {
+            display: inline-block; padding: 10px 15px; margin: 10px 5px;
+            border: 1px solid var(--neon-blue); color: var(--neon-blue);
+            text-decoration: none; border-radius: 8px; font-weight: bold;
+        }
+
+        .daily-challenge {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px dashed #000; padding: 15px;
+            border-radius: 10px; margin-bottom: 20px; width: 100%; max-width: 820px;
+        }
+
+        .floating-snoopy { position: fixed; bottom: 20px; right: 20px; width: 80px; z-index: 100; }
+    </style>
+</head>
+<body>
+
+    <h1 class="system-title">Sistema: MIT Quest</h1>
+    
+    <div class="status-panel">
+        <div>PLAYER: PAU | RANGO: <span id="rank">E</span></div>
+        <div>LEVEL: <span id="lvl">1</span> | XP: <span id="xp-num">0</span>%</div>
+        <div class="bar-bg"><div id="xp-bar" class="bar-fill"></div></div>
+        <div id="pomodoro" style="font-size: 0.8rem; margin-top: 5px;">
+            ⏱️ Temporizador: <span id="timer">25:00</span> 
+            <button onclick="startPomodoro()" style="background:none; border:1px solid var(--neon-blue); color:white; cursor:pointer; border-radius:5px;">INICIAR</button>
+        </div>
+    </div>
+
+    <div class="daily-challenge">
+        <strong>⚡ EJERCICIO DEL DÍA:</strong>
+        <p id="math-challenge">Si $f(x) = 3x^2 - 5x + 2$, ¿cuál es el valor de $f(2)$? <br> <small>(Respuesta: 4)</small></p>
+    </div>
+
+    <div class="quest-window">
+        <div style="border-bottom: 1px solid var(--neon-blue); margin-bottom: 10px;">[ MISIÓN DIARIA: EL DESPERTAR ]</div>
+        <p><input type="checkbox" onclick="addXP(34)"> Sesión de Anki y Vocabulario Duolingo</p>
+        <p><input type="checkbox" onclick="addXP(33)"> Resolver 5 ejercicios SAT Math</p>
+        <p><input type="checkbox" onclick="addXP(33)"> Escribir ideas para Ensayos MIT</p>
+    </div>
+
+    <div class="grid">
+        <div class="folder" onclick="show('sat')">
+            <img src="https://pngimg.com/d/snoopy_PNG1.png" width="50">
+            <h3 class="folder-title">SAT Mastery</h3>
+            <div class="bar-bg"><div class="bar-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="folder" onclick="show('english')">
+            <img src="https://pngimg.com/d/snoopy_PNG16.png" width="50">
+            <h3 class="folder-title">English C1</h3>
+            <div class="bar-bg"><div class="bar-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="folder" onclick="show('essays')">
+            <img src="https://pngimg.com/d/snoopy_PNG25.png" width="50">
+            <h3 class="folder-title">Ensayos MIT</h3>
+            <div class="bar-bg"><div class="bar-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="folder" onclick="show('material')">
+            <img src="https://pngimg.com/d/snoopy_PNG9.png" width="50">
+            <h3 class="folder-title">Biblioteca</h3>
+            <div class="bar-bg"><div class="bar-fill" style="width:0%"></div></div>
+        </div>
+    </div>
+
+    <div id="sat" class="modal"><div class="modal-content">
+        <span onclick="hide('sat')" style="float:right; cursor:pointer;">[X]</span>
+        <h2>SAT Mastery Prep</h2>
+        <p><b>Estructura:</b> 2 Módulos de Reading/Writing + 2 Módulos de Math.</p>
+        <p><b>Tips Clave:</b> No dejes preguntas en blanco (no restan puntos). Usa la calculadora Desmos integrada.</p>
+        <a href="https://www.khanacademy.org/test-prep/sat" target="_blank" class="btn-link">Khan Academy SAT</a>
+        <a href="https://bluebook.collegeboard.org/" target="_blank" class="btn-link">Simulacros Oficiales</a>
+    </div></div>
+
+    <div id="english" class="modal"><div class="modal-content">
+        <span onclick="hide('english')" style="float:right; cursor:pointer;">[X]</span>
+        <h2>Duolingo English Test (DET)</h2>
+        <p><b>Duración:</b> 60 mins. <b>Requisito MIT:</b> 120-125+ puntos.</p>
+        <h3>Tips para el Examen:</h3>
+        <p>1. Mira siempre a la cámara. 2. Usa conectores complejos (Furthermore, However). 3. Habla hasta que el tiempo se acabe.</p>
+        <a href="https://englishtest.duolingo.com/home" target="_blank" class="btn-link">Práctica Gratis</a>
+    </div></div>
+
+    <div id="essays" class="modal"><div class="modal-content">
+        <span onclick="hide('essays')" style="float:right; cursor:pointer;">[X]</span>
+        <h2>Ensayos MIT (The Prompts)</h2>
+        <h3>Preguntas Orientadoras:</h3>
+        <p>1. ¿Qué haces por simple placer? <br>2. Describe un mundo del que vienes. <br>3. ¿Cómo has contribuido a tu comunidad? <br>4. Un desafío significativo que enfrentaste.</p>
+        <h3>10 Tips Pro:</h3>
+        <ol>
+            <li>Sé tú misma, no quien crees que el MIT quiere.</li>
+            <li>Enfoque en "Colaboración" (el MIT ama trabajar en equipo).</li>
+            <li>Muestra, no solo cuentes (Show, don't tell).</li>
+            <li>Escribe sobre algo que no esté en tus notas.</li>
+            <li>El primer párrafo debe atrapar al lector.</li>
+            <li>Sé concisa (los límites de palabras son cortos).</li>
+            <li>Muestra tu curiosidad intelectual.</li>
+            <li>Revisa la gramática 3 veces.</li>
+            <li>Habla de tu resiliencia.</li>
+            <li>¡Menciona por qué el MIT es tu lugar!</li>
+        </ol>
+    </div></div>
+
+    <div id="material" class="modal"><div class="modal-content">
+        <span onclick="hide('material')" style="float:right; cursor:pointer;">[X]</span>
+        <h2>Material de Ingeniería</h2>
+        <p>• <b>Física:</b> Cinemática y Dinámica. <br> • <b>Cálculo:</b> Derivadas e Integrales básicas.</p>
+        <a href="https://ocw.mit.edu/" target="_blank" class="btn-link">MIT OpenCourseWare</a>
+    </div></div>
+
+    <img src="https://pngimg.com/d/snoopy_PNG21.png" class="floating-snoopy">
+
+    <script>
+        function show(id) { document.getElementById(id).style.display = "block"; }
+        function hide(id) { document.getElementById(id).style.display = "none"; }
+        
+        let xp = 0;
+        let lvl = 1;
+        const ranks = ["E", "D", "C", "B", "A", "S"];
+
+        function addXP(val) {
+            xp += val;
+            if (xp >= 100) {
+                xp = 0;
+                lvl++;
+                document.getElementById('lvl').innerText = lvl;
+                document.getElementById('rank').innerText = ranks[Math.min(lvl-1, 5)];
+                alert("¡SUBISTE DE NIVEL! Dificultad aumentada.");
+            }
+            document.getElementById('xp-bar').style.width = xp + '%';
+            document.getElementById('xp-num').innerText = Math.round(xp);
+        }
+
+        function startPomodoro() {
+            let time = 25 * 60;
+            const display = document.getElementById('timer');
+            const interval = setInterval(() => {
+                let mins = Math.floor(time / 60);
+                let secs = time % 60;
+                display.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                if (--time < 0) { clearInterval(interval); alert("Misión completada. ¡Toma un respiro!"); }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
